@@ -1,0 +1,24 @@
+Categories:
+  - Science & Education
+License: GPL-3.0-or-later
+AuthorName: Igor Sckachko
+SourceCode: https://github.com/IgorSckachko/family-tree-app
+IssueTracker: https://github.com/IgorSckachko/family-tree-app/issues
+
+AutoName: Семейная летопись
+
+RepoType: git
+Repo: https://github.com/IgorSckachko/family-tree-app.git
+
+Builds:
+  - versionName: '1.0'
+    versionCode: 1
+    commit: v1.0
+    subdir: android-fdroid/app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: '1.0'
+CurrentVersionCode: 1

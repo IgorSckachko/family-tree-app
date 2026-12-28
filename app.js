@@ -321,17 +321,15 @@ function connect(rel, to, pid, second, ex) {
 
 // Отдаёт древо файлом.
 function download(data, name) {
-  const a = document.createElement('a'), text = typeof data === 'string';
-  a.href = URL.createObjectURL(new Blob([text ? data : JSON.stringify(data)], { type: text ? 'text/plain' : 'application/json' }));
-  a.download = name; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  const text = typeof data === 'string';
+  return saveBlob(new Blob([text ? data : JSON.stringify(data)], { type: text ? 'text/plain' : 'application/json' }), name);
 }
 
 // Полная копия древа: после неё напоминание исчезает. С паролем файл зашифрован.
 async function saveCopy(docs = true, password = '') {
   const name = (tree.title || autoTitle()).replace(/[\\/:*?"<>|]+/g, ' ').trim();
   const data = docs ? withFiles(tree) : { ...tree, docs: undefined, noDocs: true };
-  download(password ? await lock(data, password) : data, docs ? `${name}.json` : `${name} без документов.json`);
+  if (!await download(password ? await lock(data, password) : data, docs ? `${name}.json` : `${name} без документов.json`)) return;
   // копия без документов не считается полной, пока они есть
   if (docs || !tree.docs?.length) copied();
   render();
@@ -442,6 +440,7 @@ function menu() {
   protect().then(ok => {
     if ($('#guard')) $('#guard').textContent = ok
       ? 'Защита от автоудаления: включена.'
+      : window.Native ? 'Данные удалятся вместе с приложением. Храните копию в файле.'
       : 'Защита от автоудаления: браузер пока не включил. Добавьте приложение на главный экран и храните копию.';
   });
   $('#ren').onclick = rename;
@@ -584,5 +583,5 @@ $('h1').onclick = rename;
   catch { say('Браузер не разрешает хранить данные. Не используйте режим инкогнито.'); }
   render();
   if (Object.keys(tree.people).length) { asked = true; protect(); }
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
+  if (!window.Native && 'serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
 })();

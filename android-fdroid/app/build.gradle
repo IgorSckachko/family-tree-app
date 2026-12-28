@@ -1,0 +1,29 @@
+plugins { id 'com.android.application' }
+
+// Автономная сборка для F-Droid: сайт лежит внутри APK, сторонних библиотек нет.
+// Перед выпуском новой версии увеличьте versionCode и versionName и поставьте тег v<versionName>.
+def web = layout.buildDirectory.dir('web')
+
+android {
+    namespace 'io.github.igorsckachko.letopis.offline'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'io.github.igorsckachko.letopis.offline'
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+    }
+    sourceSets { main { assets.srcDirs += web.get().asFile } }
+    dependenciesInfo { includeInApk = false; includeInBundle = false }
+}
+
+// файлы приложения копируются из корня репозитория, чтобы не держать вторую копию
+def copyWeb = tasks.register('copyWeb', Sync) {
+    from(rootProject.file('..')) {
+        include 'index.html', 'privacy.html', 'style.css', '*.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'img/**'
+        exclude 'test.js', 'sw.js', 'img/cover.webp'
+    }
+    into web
+}
+tasks.named('preBuild') { dependsOn copyWeb }

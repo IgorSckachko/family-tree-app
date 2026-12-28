@@ -6,7 +6,8 @@ function printView(landscape) {
   let s = document.getElementById('page');
   if (!s) document.head.append(s = Object.assign(document.createElement('style'), { id: 'page' }));
   s.textContent = `@page{size:A4 ${landscape ? 'landscape' : 'portrait'};margin:10mm}`;
-  window.print();
+  if (window.Native) Native.print();
+  else window.print();
 }
 const printButton = '<button class="main" data-print>Печать / PDF</button>';
 

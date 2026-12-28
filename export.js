@@ -3,20 +3,13 @@
 // одинаковы везде, но текст в таком PDF нельзя выделить). EPUB: обычный текст.
 
 const fileName = ext => (bookTitle().replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'kniga') + '.' + ext;
-function saveBlob(blob, name) {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = name; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-}
-
 async function exportBook(make) {
   const d = popup('<p>Готовлю книгу…</p><p id="progress" class="lbl"></p>');
   d.oncancel = e => e.preventDefault();
   try {
     const [blob, ext] = await make(text => { const p = document.getElementById('progress'); if (p) p.textContent = text; });
-    saveBlob(blob, fileName(ext));
     d.close();
+    await saveBlob(blob, fileName(ext));
   } catch (e) {
     console.error(e);
     await say('Не получилось собрать книгу. Попробуйте меньший размер или закройте другие приложения.');
