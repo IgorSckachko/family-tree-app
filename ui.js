@@ -55,6 +55,29 @@ function onPhotos(root, handle) {
   });
 }
 
+// Отдаёт файл пользователю. В приложении из F-Droid (window.Native) его сохраняет Android.
+// Возвращает false, если пользователь отменил сохранение.
+async function saveBlob(blob, name) {
+  if (!window.Native) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    return true;
+  }
+  Native.fileStart();
+  for (let at = 0; at < blob.size; at += 393216) Native.fileChunk(toBase64(new Uint8Array(await blob.slice(at, at + 393216).arrayBuffer())));
+  return new Promise(done => { window.fileSaved = done; Native.fileDone(name, blob.type); });
+}
+
+// Кнопка «Назад» в приложении: закрывает верхнее окно. false — закрывать нечего.
+function closeTop() {
+  const d = document.querySelector('#ask[open]') || document.querySelector('#dlg[open]');
+  if (!d) return false;
+  if (d.dispatchEvent(new Event('cancel', { cancelable: true }))) d.close();
+  return true;
+}
+
 // Щипок увеличивает только содержимое блока box, а не всю страницу.
 // target() — увеличиваемый элемент внутри box, done(ширина) — запомнить масштаб.
 function pinch(box, target, min, max, done) {

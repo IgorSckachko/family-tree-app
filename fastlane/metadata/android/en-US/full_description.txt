@@ -1,0 +1,12 @@
+Family Chronicle (Семейная летопись) keeps your family tree and family book on your own device. The interface is in Russian.
+
+• fan chart of ancestors and descendants, full tree with all relatives
+• spouses including former ones, stepchildren
+• photos from camera or gallery, documents with redaction
+• notes about events with links to relatives
+• family book with a collage cover, exported to PDF (several page sizes) or EPUB
+• several projects for separate families
+• GEDCOM import and export, merging of two files
+• file backup, optionally password protected
+
+The app has no internet permission, no accounts, no ads and no tracking. Data is removed together with the app, so keep a backup file.

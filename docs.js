@@ -64,11 +64,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('[data-pdf]');
   if (!b) return;
   const d = tree.docs.find(x => x.id === b.dataset.pdf);
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(await (await fetch(files.get(d.id))).blob());
-  a.download = d.name || 'document.pdf';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  await saveBlob(await (await fetch(files.get(d.id))).blob(), d.name || 'document.pdf');
 });
 
 const docCaption = d => `<figcaption><b>${esc(d.title)}</b>${d.date ? ' · ' + esc(d.date) : ''}<div class="note">${esc(d.text)}</div>
